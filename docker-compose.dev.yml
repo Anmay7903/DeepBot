@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  telegram-bot:
+    build: .
+    container_name: anime-vivex-bot-dev
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ADMIN_BOT_TOKEN=${ADMIN_BOT_TOKEN}
+      - ADMIN_ID=${ADMIN_ID}
+      - BOT_USERNAME=${BOT_USERNAME}
+      - INTRO_IMAGE_URL=${INTRO_IMAGE_URL}
+      - PORT=8080
+      - LOG_LEVEL=DEBUG
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/app
+      - bot-data-dev:/tmp
+    stdin_open: true
+    tty: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "description=Telegram File Sharing Bot - Development"
+
+volumes:
+  bot-data-dev:
+    driver: local
